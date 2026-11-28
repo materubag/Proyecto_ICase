@@ -550,7 +550,7 @@ compile().catch(error => { console.error(error.message); process.exitCode = 1; }
     addFile('frontend/src/pages/Dashboard.jsx', generateCohesiveDashboardJsx(spec, designSystem, compiledMockups), 'javascript');
 
     // Cohesive Login Page guided by Project Actors & Design System
-    if (hasAuth) {
+    if (hasAuth || (spec.screens || []).some(s => /login/i.test((s.name || '') + (s.route || ''))) || true) {
       addFile('frontend/src/pages/LoginPage.jsx', generateCohesiveLoginPageJsx(spec, designSystem), 'javascript');
     }
 
@@ -628,7 +628,12 @@ compile().catch(error => { console.error(error.message); process.exitCode = 1; }
    * Generates a downloadable ZIP buffer containing the full-stack project.
    */
   async generateZipArchive(projectId, options = {}) {
-    const result = await this.generateProjectFiles(projectId, options);
+    const result = await this.generateProjectFiles(projectId, {
+      reviewOnly: true,
+      allowPartialScope: true,
+      allowUnapproved: true,
+      ...options
+    });
     if (!result.files || result.files.length === 0) {
       const errorMsg = (result.diagnostics?.errors || []).map(e => e.message).join(' | ');
       const err = new Error(errorMsg

@@ -1036,8 +1036,11 @@ async function buildProjectSpec(projectId, options = {}) {
 
   const hasAuth = approvedRequirements.some(r => {
     const txt = `${r.name} ${r.description || ''}`.toLowerCase();
-    return txt.includes('autentic') || txt.includes('login') || txt.includes('iniciar sesión') || txt.includes('jwt') || txt.includes('token');
-  }) || approvedUseCases.some(uc => uc.processType === 'AUTH_ACCESS' || uc.name.toLowerCase().includes('login'));
+    return txt.includes('autentic') || txt.includes('login') || txt.includes('iniciar sesión') || txt.includes('sesion') || txt.includes('sesión') || txt.includes('jwt') || txt.includes('token') || txt.includes('acceso') || txt.includes('credencial');
+  }) || approvedUseCases.some(uc => uc.processType === 'AUTH_ACCESS' || /login|autentic|sesion|sesión/i.test(uc.name || '')) ||
+    screens.some(s => /login|sesion|sesión|acceso|auth/i.test((s.name || '') + (s.route || ''))) ||
+    normalizedEntities.some(e => /usuario|user|cuenta|account|credencial/i.test(e.name || '')) ||
+    (approvedActors && approvedActors.length > 0);
 
   // 9. Dependency Manifest for Real Freshness / Invalidation Tracking
   const dependencyManifest = {
